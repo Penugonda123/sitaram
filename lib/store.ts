@@ -1,13 +1,11 @@
 import {useEffect,useState} from 'react';
 import {createClient,type User} from '@supabase/supabase-js';
 import {Invitation,sample} from './model';
+import {localList,saveLocal} from './local-invitations';
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const db=url && key ? createClient(url,key) : null;
 export function isAdmin(user:User|null|undefined){return user?.app_metadata.wedding_role==='admin';}
-export function localList():Invitation[]{
-  return JSON.parse(localStorage.getItem('sita.invites') ?? '[]').map((x:Invitation)=>({...sample,...x}));
-}
 export async function list():Promise<Invitation[]> {
   if(!db) return localList();
   const {data:{user},error:authError}=await db.auth.getUser();
@@ -17,12 +15,7 @@ export async function list():Promise<Invitation[]> {
   return data.map(row=>({...sample,...row.content,id:row.id,slug:row.slug,published:row.published}));
 }
 export async function save(invite:Invitation){
-  if(!db){
-    const rows=localList();
-    if(invite.slug===sample.slug || rows.some(x=>x.slug===invite.slug&&x.id!==invite.id)) throw new Error('That slug is already in use.');
-    localStorage.setItem('sita.invites',JSON.stringify([invite,...rows.filter(x=>x.id!==invite.id)]));
-    return;
-  }
+  if(!db)return saveLocal(invite);
   const {data:{user},error:authError}=await db.auth.getUser();
   if(authError || !user || !isAdmin(user)) throw authError ?? new Error('Sign in with an admin account to save.');
   const {id,slug,published,...content}=invite;
@@ -31,7 +24,7 @@ export async function save(invite:Invitation){
 }
 export async function readPublic(slug:string):Promise<Invitation|null>{
   if(slug===sample.slug)return sample;
-  if(!db)return localList().find(x=>x.slug===slug&&x.published)??null;
+  if(!db)return (await localList()).find(x=>x.slug===slug&&x.published)??null;
   const {data,error}=await db.from('invitations').select('id,slug,published,content').eq('slug',slug).eq('published',true).maybeSingle();
   if(error)throw error;
   return data?{...sample,...data.content,id:data.id,slug:data.slug,published:data.published}:null;

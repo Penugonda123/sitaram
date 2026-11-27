@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000 for the landing page, http://localhost:3000/invite/sita-rama for the sample and http://localhost:3000/admin for the studio. Select **Duplicate sample** to start editing, or **Create invitation** to start a new draft. The sample is fictional. Drafts, uploads and guest responses are browser-local when Supabase is unconfigured. Local invitation links work in the browser that published them. Keep uploads small enough for that browser's local storage quota.
+Open http://localhost:3000 for the landing page, http://localhost:3000/invite/sita-rama for the sample and http://localhost:3000/admin for the studio. Select **Duplicate sample** to start editing, or **Create invitation** to start a new draft. The sample is fictional. Drafts, uploads and guest responses are browser-local when Supabase is unconfigured. Local invitation links work in the browser that published them. Drafts and their uploaded files are saved in IndexedDB. Existing local drafts are picked up automatically. Browser storage limits still apply.
 
 ## Supabase and Vercel
 

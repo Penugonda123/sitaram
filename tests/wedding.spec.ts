@@ -65,3 +65,27 @@ test('studio saves and previews drafts, publishes, duplicates, and unpublishes',
   await guest.reload();
   await expect(guest.getByText('This invitation is unavailable.')).toBeVisible();
 });
+
+test('local studio saves large uploads and preserves earlier drafts',async({page})=>{
+  await page.goto('/admin');
+  await page.evaluate(()=>{
+    localStorage.setItem('sita.invites',JSON.stringify([{
+      id:'legacy-draft',slug:'legacy-draft',bride:'Earlier',groom:'Draft',published:false
+    }]));
+  });
+  await page.goto('/admin/new');
+  await page.getByLabel('Bride name').fill('Large upload');
+  await page.getByText('Artwork, music & theme',{exact:true}).click();
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=','base64');
+  await page.getByLabel('Background image').setInputFiles({
+    name:'background.png',mimeType:'image/png',buffer:Buffer.concat([png,Buffer.alloc(6*1024*1024)])
+  });
+  await expect(page.getByRole('status')).toContainText('Media added');
+  await page.getByRole('button',{name:'Save draft'}).click();
+  await expect(page).toHaveURL(/\/admin\/[^/]+\/edit/);
+  await page.reload();
+  await expect(page.getByLabel('Bride name')).toHaveValue('Large upload');
+  await expect(page.locator('.divine-art')).toHaveAttribute('src',/^data:image\/png;base64,/);
+  await page.goto('/admin');
+  await expect(page.getByRole('heading',{name:'Earlier & Draft'})).toBeVisible();
+});
