@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {FormEvent,useCallback,useEffect,useState} from 'react';
 import {emptyEvent,EventDetails,eventTime,Invitation as Model,sample} from '../lib/model';
-import {db,guestReplies,GuestReply,list,save,upload} from '../lib/store';
+import {db,guestReplies,GuestReply,isAdmin,list,save,upload} from '../lib/store';
 import Invitation,{MediaImage} from './invitation';
 
 const textFields=[
@@ -39,7 +39,7 @@ export default function Admin({mode='list',id}:{mode?:'list'|'new'|'edit';id?:st
   const [replies,setReplies]=useState<GuestReply[]|null>(null);
   useEffect(()=>{
     if(!db)return;
-    const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>setAuth(Boolean(session)));
+    const {data:{subscription}}=db.auth.onAuthStateChange((_event,session)=>setAuth(isAdmin(session?.user)));
     return ()=>subscription.unsubscribe();
   },[]);
   useEffect(()=>{
@@ -60,7 +60,13 @@ export default function Admin({mode='list',id}:{mode?:'list'|'new'|'edit';id?:st
     e.preventDefault();
     const fields=new FormData(e.currentTarget);
     const result=await db!.auth.signInWithPassword({email:String(fields.get('email')),password:String(fields.get('password'))});
-    setStatus(result.error?.message??'');
+    if(result.error){setStatus(result.error.message);return;}
+    if(!isAdmin(result.data.user)){
+      await db!.auth.signOut();
+      setStatus('This account does not have studio access.');
+      return;
+    }
+    setStatus('');
   }
   async function persist(published:boolean){
     if(!current)return;

@@ -2,7 +2,8 @@ import {expect,test} from '@playwright/test';
 
 test('mobile invitation opens, reveals its date, and accepts a guest response',async({page})=>{
   await page.goto('/');
-  await page.getByRole('link',{name:'Preview sample'}).click();
+  await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+  await page.getByRole('link',{name:'Open invitation',exact:true}).click();
   await page.getByRole('button',{name:'Open invitation'}).click();
   await expect(page.getByRole('heading',{name:'Sita & Rama'})).toBeVisible();
   await expect(page.locator('.divine-art')).toHaveJSProperty('complete',true);

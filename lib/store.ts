@@ -1,16 +1,17 @@
 import {useEffect,useState} from 'react';
-import {createClient} from '@supabase/supabase-js';
+import {createClient,type User} from '@supabase/supabase-js';
 import {Invitation,sample} from './model';
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const db=url && key ? createClient(url,key) : null;
+export function isAdmin(user:User|null|undefined){return user?.app_metadata.wedding_role==='admin';}
 export function localList():Invitation[]{
   return JSON.parse(localStorage.getItem('sita.invites') ?? '[]').map((x:Invitation)=>({...sample,...x}));
 }
 export async function list():Promise<Invitation[]> {
   if(!db) return localList();
   const {data:{user},error:authError}=await db.auth.getUser();
-  if(authError || !user) throw authError ?? new Error('Sign in to open the studio.');
+  if(authError || !user || !isAdmin(user)) throw authError ?? new Error('Sign in with an admin account to open the studio.');
   const {data,error}=await db.from('invitations').select('id,slug,published,content').eq('owner_id',user.id);
   if(error) throw error;
   return data.map(row=>({...sample,...row.content,id:row.id,slug:row.slug,published:row.published}));
@@ -23,7 +24,7 @@ export async function save(invite:Invitation){
     return;
   }
   const {data:{user},error:authError}=await db.auth.getUser();
-  if(authError || !user) throw authError ?? new Error('Sign in to save.');
+  if(authError || !user || !isAdmin(user)) throw authError ?? new Error('Sign in with an admin account to save.');
   const {id,slug,published,...content}=invite;
   const {error}=await db.from('invitations').upsert({id,slug,published,owner_id:user.id,content});
   if(error) throw error;
@@ -45,7 +46,7 @@ export async function upload(file:File,kind:'image'|'audio'){
     reader.readAsDataURL(file);
   });
   const {data:{user}}=await db.auth.getUser();
-  if(!user)throw new Error('Sign in to upload.');
+  if(!user || !isAdmin(user))throw new Error('Sign in with an admin account to upload.');
   const path=user.id+'/'+crypto.randomUUID()+(kind==='audio'?'.mp3':'');
   const {error}=await db.storage.from('wedding-media').upload(path,file,{contentType:kind==='audio'?'audio/mpeg':file.type});
   if(error)throw error;

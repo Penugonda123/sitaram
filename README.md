@@ -15,11 +15,18 @@ Open http://localhost:3000 for the landing page, http://localhost:3000/invite/si
 
 ## Supabase and Vercel
 
-1. Create a Supabase project and apply `supabase/001_wedding.sql` to a fresh database.
-2. Create an email/password account in Supabase Authentication for each administrator. There is no public signup in the studio.
+1. Create a Supabase project and apply `supabase/001_wedding.sql` to a fresh database. Then apply `supabase/002_admin_only.sql`. For an existing database that already has the first migration, apply only the second.
+2. Create an email/password account in Supabase Authentication for each administrator. Run the following in the Supabase SQL Editor with the administrator's actual email address. Users must sign out and back in after receiving the role.
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+     || '{"wedding_role":"admin"}'::jsonb
+   where email = 'your-admin-email@example.com';
+   ```
 3. Copy `.env.example` to `.env.local` and set the Supabase URL and public anon key. Never use a service role key in the browser.
 4. Restart the dev server and sign in at `/admin`. Create a fresh draft, upload your images and optional MP3, and click **Publish**. Browser-local invitations are separate from Supabase data.
-5. For Vercel, import the project as Next.js and set the same environment variables before building. Copy the production link from the studio. Verify the guest view and RSVP in a signed-out browser.
+5. For Vercel, import the project as Next.js and set the same environment variables before building. Go directly to `/admin` for studio sign-in. Copy the published `/invite/<slug>` link from the studio to share with guests. The home page only links to the sample invitation. On Vercel, studio and draft preview routes require Supabase configuration. Verify the guest view and RSVP in a signed-out browser.
 
 Public reads require published invitations. Row Level Security limits owner editing and RSVP reads. Uploads are private. Guests can obtain short-lived signed URLs for media referenced by a published invitation. Issued URLs are valid until their expiration.
 
