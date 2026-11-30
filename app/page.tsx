@@ -1,7 +1,7 @@
 import Link from 'next/link';
 export default function Home(){
   return <main className="landing">
-    <header className="site-head"><Link className="brand" href="/"><span className="brand-mark">❋</span><span>SITA RAMA<small>WEDDING ATELIER</small></span></Link></header>
+    <header className="site-head"><Link className="brand" href="/"><span className="brand-mark">❋</span><span>PELLI PATRAM<small>WEDDING ATELIER</small></span></Link></header>
     <div className="home-grid">
       <section className="home-copy">
         <div className="eyebrow"><span/> DIVINE SITA RAMA KALYANAM</div>
@@ -15,6 +15,6 @@ export default function Home(){
         <div className="visual-caption"><span>✧</span><span>DIVINE SITA RAMA KALYANAM</span><span>✧</span></div>
       </section>
     </div>
-    <footer className="site-foot"><span>SITA RAMA WEDDING ATELIER</span><span>✧</span></footer>
+    <footer className="site-foot"><span>PELLI PATRAM WEDDING ATELIER</span><span>✧</span></footer>
   </main>;
 }

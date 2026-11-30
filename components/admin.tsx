@@ -101,7 +101,7 @@ export default function Admin({mode='list',id}:{mode?:'list'|'new'|'edit';id?:st
     catch{setStatus(location.origin+'/invite/'+slug);}
   }
   return <main className="admin">
-    <header className="site-head"><Link className="brand" href="/"><span className="brand-mark">❋</span><span>SITA RAMA<small>WEDDING ATELIER</small></span></Link><nav><Link href="/admin">Invitations</Link>{db&&auth&&<button onClick={()=>void db?.auth.signOut()}>Sign out</button>}</nav></header>
+    <header className="site-head"><Link className="brand" href="/"><span className="brand-mark">❋</span><span>PELLI PATRAM<small>WEDDING ATELIER</small></span></Link><nav><Link href="/admin">Invitations</Link>{db&&auth&&<button onClick={()=>void db?.auth.signOut()}>Sign out</button>}</nav></header>
     {auth===null?<p className="route-message">Checking your session…</p>:!auth?<form className="sign-in panel" onSubmit={signIn}><h1>Sign in to your studio</h1><label>Email<input required type="email" name="email" autoComplete="username"/></label><label>Password<input required type="password" name="password" autoComplete="current-password"/></label><button className="button primary">Sign in</button><p role="status">{status}</p></form>:
     <div className="admin-body">
       <div className="admin-title"><div><div className="eyebrow">{db?'WEDDING ATELIER':'LOCAL WEDDING STUDIO'}</div><h1>{mode==='list'?'Your invitations':mode==='new'?'Create an invitation':'Edit invitation'}</h1></div>{mode==='list'&&<Link className="button primary" href="/admin/new">Create invitation</Link>}</div>
